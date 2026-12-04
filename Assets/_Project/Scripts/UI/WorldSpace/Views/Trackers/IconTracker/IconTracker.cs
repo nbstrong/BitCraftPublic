@@ -1,5 +1,6 @@
 using System;
 using RishUI;
+using UnityEngine;
 
 namespace BitCraft.UI.Randy.WorldSpace
 {
@@ -11,6 +12,7 @@ namespace BitCraft.UI.Randy.WorldSpace
             // mapZoom: Props.mapZoom,
             // infoMapZoom: Props.infoMapZoom,
             hexTile: Props.hexTile,
+            offset: Props.offset,
             detailed: Tracker.Centered(
                 zoom: Props.detailedMapZoom,
                 normal: Content.Create(
@@ -73,6 +75,7 @@ namespace BitCraft.UI.Randy.WorldSpace
         public MapZoom miniMapZoom;
         // public MapZoom? infoMapZoom;
         public SmallHexTile hexTile;
+        public Vector3 offset;
         public RishString title;
         public RishString subtitle;
         public Element menu;

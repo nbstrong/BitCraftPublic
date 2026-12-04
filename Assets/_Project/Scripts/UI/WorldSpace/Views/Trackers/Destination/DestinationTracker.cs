@@ -3,6 +3,7 @@ using BitCraft.Spacetime;
 using RishUI;
 using Sappy;
 using SpacetimeDB;
+using UnityEngine;
 
 namespace BitCraft.UI.Randy.WorldSpace
 {
@@ -33,13 +34,20 @@ namespace BitCraft.UI.Randy.WorldSpace
 
             return IconTracker.Create(
                 layer: 8,
-                hexTile: State.destination.Value,
+                hexTile: State.destination.Value.ParentSmallTile,
+                offset: DestinationOffset(State.destination.Value),
                 icon: BasicIcons.Destination,
                 detailedMapZoom: MapZoom.Map | MapZoom.Minimap);
         }
 
+        private static Vector3 DestinationOffset(FloatHexTile destination)
+        {
+            var delta = destination.ToCenterPositionVector2() - destination.ParentSmallTile.ToCenterPositionVector2();
+            return new Vector3(delta.x, 0f, delta.y);
+        }
+
         [SapTarget]
-        private void OnNewMove(List<WorldPathFinder.PathfindingResult.PathNode> path) => SetDestination(path?.Count > 0 ? path[^1].Position.ParentSmallTile : null);
+        private void OnNewMove(List<WorldPathFinder.PathfindingResult.PathNode> path) => SetDestination(path?.Count > 0 ? path[^1].Position : null);
 
         [SapTarget(typeof(RemoteTableHandle<EventContext, MobileEntityState>.UpdateEventHandler))]
         private void MobileEntityState_OnUpdate(EventContext context, MobileEntityState oldRow, MobileEntityState newRow)
@@ -63,8 +71,8 @@ namespace BitCraft.UI.Randy.WorldSpace
             SetMountEntityId(newRow.DeployableEntityId);
         }
 
-        private void SetupLocalPlayer(MobileEntityState state) => SetPlayerLocation(state.Location.ParentSmallTile);
-        private void SetupMount(MobileEntityState state) => SetMountLocation(state.Location.ParentSmallTile);
+        private void SetupLocalPlayer(MobileEntityState state) => SetPlayerLocation(state.Location);
+        private void SetupMount(MobileEntityState state) => SetMountLocation(state.Location);
 
         private void SetMountEntityId(ulong value)
         {
@@ -86,12 +94,12 @@ namespace BitCraft.UI.Randy.WorldSpace
     [RishValueType]
     public struct DestinationTrackerState
     {
-        public SmallHexTile playerLocation;
+        public FloatHexTile playerLocation;
         public ulong mountEntityId;
-        public SmallHexTile mountLocation;
-        public SmallHexTile? destination;
+        public FloatHexTile mountLocation;
+        public FloatHexTile? destination;
 
-        private SmallHexTile location => mountEntityId > 0 ? mountLocation : playerLocation;
-        public bool moving => destination.HasValue && location != destination;
+        private FloatHexTile location => mountEntityId > 0 ? mountLocation : playerLocation;
+        public bool moving => destination.HasValue && location != destination.Value;
     }
 }
